@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>YouTube Music</title>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#030303">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="./src/styles/mobile.css">
+</head>
+<body>
+  <div id="app">
+    <!-- YouTube Music Mobile Header -->
+    <header class="ytm-header">
+      <div class="ytm-brand">
+        <div class="ytm-logo-icon">
+          <svg viewBox="0 0 24 24" width="24" height="24">
+            <circle cx="12" cy="12" r="11" fill="#ff0000"/>
+            <circle cx="12" cy="12" r="6" fill="none" stroke="#ffffff" stroke-width="1.8"/>
+            <polygon points="10.5,9 15,12 10.5,15" fill="#ffffff"/>
+          </svg>
+        </div>
+        <span class="ytm-brand-text">Music</span>
+      </div>
+      <div class="ytm-header-actions">
+        <button id="headerCastBtn" class="ytm-icon-btn" title="Cast to device">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+            <path d="M1 18v3h3c0-1.66-1.34-3-3-3zm0-4v2c2.76 0 5 2.24 5 5h2c0-3.87-3.13-7-7-7zm0-4v2c4.97 0 9 4.03 9 9h2c0-6.08-4.93-11-11-11zm20-7H3c-1.1 0-2 .9-2 2v3h2V5h18v14h-7v2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/>
+          </svg>
+        </button>
+        <button id="headerSearchToggleBtn" class="ytm-icon-btn" title="Search">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+            <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+          </svg>
+        </button>
+        <button id="themeToggleBtn" class="ytm-icon-btn" title="Toggle Day/Night Theme">
+          <svg id="themeIconSun" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" style="display:none;"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41l-1.06-1.06zm1.06-10.96c.39-.39.39-1.03 0-1.41s-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36c.39-.39.39-1.03 0-1.41s-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></svg>
+          <svg id="themeIconMoon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12.3 2a10 10 0 0 0-1.9 19.8 8 8 0 0 1-8.3-8.3A10 10 0 0 0 12.3 2z"/></svg>
+        </button>
+        <div class="ytm-avatar" id="headerProfileBtn" title="Account & Settings">
+          <span>P</span>
+        </div>
+        <span id="connectionBadge" class="badge-offline" style="display:none;">Offline</span>
+      </div>
+    </header>
+
+    <!-- Search Overlay / Omnibox (Slides in when search icon is tapped) -->
+    <div class="ytm-search-overlay" id="searchOverlay" style="display:none;">
+      <div class="ytm-search-bar-wrap">
+        <button id="searchBackBtn" class="ytm-icon-btn" title="Back">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+            <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+          </svg>
+        </button>
+        <div class="ytm-search-input-box">
+          <input type="text" id="discoverSearchInput" class="ytm-search-input" placeholder="Search songs, albums, artists" autocomplete="off">
+          <button id="discoverSearchClearBtn" class="ytm-search-clear" style="display:none;" title="Clear">&times;</button>
+        </div>
+      </div>
+      <div class="search-suggestions-dropdown" id="discoverSearchSuggestions" style="display:none;"></div>
+      <div id="searchResultsSection" style="display:none;">
+        <div class="flow-section-header">
+          <span class="flow-section-title">Top Results</span>
+        </div>
+        <div class="track-list" id="searchResultsList"></div>
+      </div>
+    </div>
+
+    <!-- Hidden Native File Inputs -->
+    <input type="file" id="localFileInput" multiple accept="audio/*,.mp3,.flac,.wav,.ogg,.m4a,.aac" style="display:none;">
+
+    <!-- Scrollable Main View Container (No Visible Scrollbars, Flush to Edges) -->
+    <main class="main-view-container" id="mainContainer">
+      <!-- 1. HOME TAB (Default View) -->
+      <section class="tab-view active" id="tabHome">
+        <!-- YT Music Activity / Filter Chips -->
+        <div class="vibe-chips-scroller" id="vibeChips">
+          <button class="vibe-chip active" data-vibe="all">All</button>
+          <button class="vibe-chip" data-vibe="chill">Relax</button>
+          <button class="vibe-chip" data-vibe="workout">Workout</button>
+          <button class="vibe-chip" data-vibe="party">Energize</button>
+          <button class="vibe-chip" data-vibe="focus">Focus</button>
+          <button class="vibe-chip" data-vibe="synthwave">Commute</button>
+        </div>
+
+        <!-- Discovery Hub Content -->
+        <div id="discoveryHubSection">
+          <!-- "Quick Picks" (4 Rows per Column, Swipe Left/Right) -->
+          <div class="flow-section" id="quickPicksSection">
+            <div class="flow-section-header">
+              <div>
+                <span class="flow-section-meta" style="text-transform:uppercase; letter-spacing:0.5px; font-weight:700;">START RADIO FROM A SONG</span>
+                <h3 class="flow-section-title">Quick picks</h3>
+              </div>
+              <div class="flow-header-actions">
+                <button id="playAllQuickPicksBtn" class="flow-btn-mini">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                  <span>Play all</span>
+                </button>
+                <button id="refreshQuickPicksBtn" class="flow-btn-mini" title="Refresh">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="ytm-columns-carousel" id="quickPicksList">
+              <!-- Rendered as 4 rows x columns -->
+            </div>
+          </div>
+
+          <!-- "Listen Again" (4 Rows per Column, Swipe Left/Right) -->
+          <div class="flow-section" id="listenAgainSection">
+            <div class="flow-section-header">
+              <div>
+                <span class="flow-section-meta" style="text-transform:uppercase; letter-spacing:0.5px; font-weight:700;">RECENT LISTENS</span>
+                <h3 class="flow-section-title">Listen again</h3>
+              </div>
+            </div>
+            <div class="ytm-columns-carousel" id="listenAgainCarousel">
+              <!-- Rendered as 4 rows x columns -->
+            </div>
+          </div>
+
+          <!-- "Mixed for you" (Horizontal Carousel of Mix Cards) -->
+          <div class="flow-section" id="mixedForYouSection">
+            <div class="flow-section-header">
+              <div>
+                <span class="flow-section-meta" style="text-transform:uppercase; letter-spacing:0.5px; font-weight:700;">PERSONALIZED RADIOS</span>
+                <h3 class="flow-section-title">Mixed for you</h3>
+              </div>
+            </div>
+            <div class="ytm-mix-cards-carousel" id="mixedForYouCarousel">
+              <div class="ytm-mix-card" data-mix="supermix">
+                <div class="ytm-mix-art ytm-gradient-supermix">
+                  <svg viewBox="0 0 24 24" width="44" height="44" fill="#ffffff"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+                </div>
+                <div class="ytm-mix-title">My Supermix</div>
+                <div class="ytm-mix-subtitle">The Weeknd, Billie Eilish, Sabrina Carpenter & more</div>
+              </div>
+              <div class="ytm-mix-card" data-mix="chill">
+                <div class="ytm-mix-art ytm-gradient-chill">
+                  <svg viewBox="0 0 24 24" width="44" height="44" fill="#ffffff"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+                </div>
+                <div class="ytm-mix-title">Chill Mix</div>
+                <div class="ytm-mix-subtitle">Mellow beats and acoustic vibes</div>
+              </div>
+              <div class="ytm-mix-card" data-mix="energy">
+                <div class="ytm-mix-art ytm-gradient-energy">
+                  <svg viewBox="0 0 24 24" width="44" height="44" fill="#ffffff"><path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg>
+                </div>
+                <div class="ytm-mix-title">Energy Mix</div>
+                <div class="ytm-mix-subtitle">Fast BPM, workout hype and phonk</div>
+              </div>
+              <div class="ytm-mix-card" data-mix="focus">
+                <div class="ytm-mix-art ytm-gradient-focus">
+                  <svg viewBox="0 0 24 24" width="44" height="44" fill="#ffffff"><path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 19.4c-.39.39-.39 1.02 0 1.41.39.39 1.02.39 1.41 0l1.9-1.9C9.28 19.59 10.59 20 12 20c4.97 0 9-4.03 9-9s-4.03-9-9-9zm0 15c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6z"/></svg>
+                </div>
+                <div class="ytm-mix-title">Focus Mix</div>
+                <div class="ytm-mix-subtitle">Deep ambient state for study and work</div>
+              </div>
+              <div class="ytm-mix-card" data-mix="night">
+                <div class="ytm-mix-art ytm-gradient-night">
+                  <svg viewBox="0 0 24 24" width="44" height="44" fill="#ffffff"><path d="M12.3 2a10 10 0 0 0-1.9 19.8 8 8 0 0 1-8.3-8.3A10 10 0 0 0 12.3 2z"/></svg>
+                </div>
+                <div class="ytm-mix-title">Late Night Drive</div>
+                <div class="ytm-mix-subtitle">80s neon synthwave and nocturnal grooves</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Trending Top Hits (4 Rows per Column, Swipe Left/Right) -->
+          <div class="flow-section" id="trendingSection">
+            <div class="flow-section-header">
+              <div>
+                <span class="flow-section-meta" style="text-transform:uppercase; letter-spacing:0.5px; font-weight:700;">GLOBAL CHARTS</span>
+                <h3 class="flow-section-title">Trending hits</h3>
+              </div>
+              <button id="refreshTrendingBtn" class="flow-btn-mini" title="Refresh">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+              </button>
+            </div>
+            <div class="ytm-columns-carousel" id="trendingTrackList">
+              <!-- Rendered as 4 rows x columns -->
+            </div>
+          </div>
+
+          <!-- Recommended Music Videos (16:9 Widescreen Cards) -->
+          <div class="flow-section" id="musicVideosSection">
+            <div class="flow-section-header">
+              <div>
+                <span class="flow-section-meta" style="text-transform:uppercase; letter-spacing:0.5px; font-weight:700;">RECOMMENDED MUSIC VIDEOS</span>
+                <h3 class="flow-section-title">Music videos</h3>
+              </div>
+            </div>
+            <div class="ytm-video-cards-carousel" id="videoCardsCarousel">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. EXPLORE TAB (Dedicated YT Music Explore View) -->
+      <section class="tab-view" id="tabExplore">
+        <!-- Top 3 Action Pills in Explore -->
+        <div class="ytm-explore-pills">
+          <button class="ytm-explore-pill" data-explore="new">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="#ff0000"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <span>New releases</span>
+          </button>
+          <button class="ytm-explore-pill" data-explore="charts">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="#ff0000"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg>
+            <span>Charts</span>
+          </button>
+          <button class="ytm-explore-pill" data-explore="moods">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="#ff0000"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+            <span>Moods & genres</span>
+          </button>
+        </div>
+
+        <!-- Explore: Trending Hits List -->
+        <div class="flow-section" style="margin-top:20px;">
+          <div class="flow-section-header">
+            <h3 class="flow-section-title">Trending in Music</h3>
+          </div>
+          <div class="track-list" id="exploreTrendingList"></div>
+        </div>
+
+        <!-- Explore: Moods & Genres 2-Column Grid -->
+        <div class="flow-section">
+          <div class="flow-section-header">
+            <h3 class="flow-section-title">Moods & genres</h3>
+          </div>
+          <div class="flow-vibes-grid" id="exploreMoodsGrid">
+            <div class="vibe-station-card vibe-chill" data-station="chill">
+              <div class="vibe-card-overlay">
+                <div class="vibe-card-title">Chill & Lofi</div>
+                <div class="vibe-card-desc">Peaceful & mellow beats</div>
+              </div>
+            </div>
+            <div class="vibe-station-card vibe-energy" data-station="workout">
+              <div class="vibe-card-overlay">
+                <div class="vibe-card-title">Workout Hype</div>
+                <div class="vibe-card-desc">Pure adrenaline & bass</div>
+              </div>
+            </div>
+            <div class="vibe-station-card vibe-night" data-station="synthwave">
+              <div class="vibe-card-overlay">
+                <div class="vibe-card-title">Night Drive</div>
+                <div class="vibe-card-desc">80s neon synthwave</div>
+              </div>
+            </div>
+            <div class="vibe-station-card vibe-focus" data-station="focus">
+              <div class="vibe-card-overlay">
+                <div class="vibe-card-title">Deep Focus</div>
+                <div class="vibe-card-desc">Study & flow state</div>
+              </div>
+            </div>
+            <div class="vibe-station-card vibe-party" data-station="party">
+              <div class="vibe-card-overlay">
+                <div class="vibe-card-title">Party Hits</div>
+                <div class="vibe-card-desc">Dance & club bangers</div>
+              </div>
+            </div>
+            <div class="vibe-station-card vibe-romance" data-station="romance">
+              <div class="vibe-card-overlay">
+                <div class="vibe-card-title">Romance & Acoustic</div>
+                <div class="vibe-card-desc">Heartfelt melodies</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. LIBRARY TAB (YouTube Music Library View) -->
+      <section class="tab-view" id="tabLibrary">
+        <!-- Filter chips at top of Library -->
+        <div class="vibe-chips-scroller" id="libraryFilterChips">
+          <button class="vibe-chip active" data-libfilter="all">Playlists</button>
+          <button class="vibe-chip" data-libfilter="songs">Songs</button>
+          <button class="vibe-chip" data-libfilter="downloads">Downloads</button>
+          <button class="vibe-chip" data-libfilter="albums">Albums</button>
+          <button class="vibe-chip" data-libfilter="artists">Artists</button>
+        </div>
+
+        <!-- Library Quick Actions: Downloads & Liked Music -->
+        <div class="ytm-library-cards">
+          <div class="ytm-lib-row" id="openDownloadsRow">
+            <div class="ytm-lib-row-icon ytm-bg-downloads">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="#ffffff"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+            </div>
+            <div class="ytm-lib-row-info">
+              <div class="ytm-lib-row-title">Downloads</div>
+              <div class="ytm-lib-row-meta" id="librarySubtitle">0 songs saved offline</div>
+            </div>
+            <button id="importSongsBtn" class="btn-primary-mobile" title="Import Local Audio">+ Import</button>
+          </div>
+
+          <div class="ytm-lib-row" id="openFavoritesRow">
+            <div class="ytm-lib-row-icon ytm-bg-liked">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="#ffffff"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            </div>
+            <div class="ytm-lib-row-info">
+              <div class="ytm-lib-row-title">Liked Music</div>
+              <div class="ytm-lib-row-meta" id="favoritesSubtitle">Auto playlist • Favorites</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Library Songs / Playlists List -->
+        <div class="flow-section-header" style="margin-top:16px;">
+          <h3 class="flow-section-title">Recent activity</h3>
+          <button id="createPlaylistBtn" class="flow-btn-mini">+ New playlist</button>
+        </div>
+
+        <div class="track-list" id="libraryTrackList">
+          <div class="empty-box" id="libraryEmptyState">
+            <p style="font-weight:600; font-size:15px; margin-bottom:4px;">No downloaded songs yet</p>
+            <p style="font-size:12px; color:var(--text-muted); text-align:center;">Download songs from Home or import local audio files to listen offline anytime.</p>
+          </div>
+        </div>
+
+        <div class="track-list" id="playlistsContainer" style="margin-top:12px;"></div>
+      </section>
+    </main>
+
+    <!-- YouTube Music Floating Mini-Player (Docked directly above bottom nav) -->
+    <div class="mini-player" id="miniPlayer" style="display:none;">
+      <div class="mini-player-progress" id="miniProgress"></div>
+      <img id="miniThumb" class="mini-thumb" src="/icon-192.png" alt="" referrerpolicy="no-referrer">
+      <div class="mini-info">
+        <div id="miniTitle" class="mini-title">No Track Selected</div>
+        <div id="miniArtist" class="mini-artist">YouTube Music</div>
+      </div>
+      <div class="mini-controls">
+        <button id="miniCastBtn" class="mini-btn" title="Cast">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M1 18v3h3c0-1.66-1.34-3-3-3zm0-4v2c2.76 0 5 2.24 5 5h2c0-3.87-3.13-7-7-7zm0-4v2c4.97 0 9 4.03 9 9h2c0-6.08-4.93-11-11-11zm20-7H3c-1.1 0-2 .9-2 2v3h2V5h18v14h-7v2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+        </button>
+        <button id="miniPlayBtn" class="mini-btn play-btn" title="Play/Pause">
+          <svg id="miniPlayIcon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          <svg id="miniPauseIcon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" style="display:none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+        </button>
+        <button id="miniNextBtn" class="mini-btn" title="Next">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- YouTube Music Bottom Navigation Bar (STRICTLY 3 TABS: Home, Explore, Library. No Samples, No Upgrade) -->
+    <nav class="bottom-nav">
+      <button class="nav-tab active" data-target="tabHome">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+          <path d="M4 10v11h6v-6h4v6h6V10l-8-7z"/>
+        </svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-tab" data-target="tabExplore">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 14.5l-5.5 2 2-5.5 5.5-2-2 5.5z"/>
+        </svg>
+        <span>Explore</span>
+      </button>
+      <button class="nav-tab" data-target="tabLibrary">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+          <path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/>
+        </svg>
+        <span>Library</span>
+      </button>
+    </nav>
+
+    <!-- Full-Screen Now Playing Stage (Exact YouTube Music Mobile Reproduction) -->
+    <div class="now-playing-modal" id="nowPlayingModal">
+      <!-- Top Bar: Down Chevron, Song/Video Switcher Pill, Cast, 3-Dots -->
+      <div class="np-top-bar">
+        <button id="npCollapseBtn" class="np-collapse-btn" title="Collapse">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+        </button>
+
+        <!-- YouTube Music Song / Video Switcher Pill -->
+        <div class="ytm-song-video-toggle">
+          <button class="sv-pill active" id="svSongBtn">Song</button>
+          <button class="sv-pill" id="svVideoBtn">Video</button>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:4px;">
+          <button id="npCastBtn" class="np-collapse-btn" title="Cast">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M1 18v3h3c0-1.66-1.34-3-3-3zm0-4v2c2.76 0 5 2.24 5 5h2c0-3.87-3.13-7-7-7zm0-4v2c4.97 0 9 4.03 9 9h2c0-6.08-4.93-11-11-11zm20-7H3c-1.1 0-2 .9-2 2v3h2V5h18v14h-7v2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+          </button>
+          <button id="npMenuBtn" class="np-collapse-btn" title="More options">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Artwork & Video Visualizer Container -->
+      <div class="np-artwork-container" id="npArtworkWrap">
+        <img id="npArtwork" class="np-artwork-img" src="/icon-512.png" alt="" referrerpolicy="no-referrer">
+        <canvas id="visualizerCanvas" class="np-visualizer-canvas" style="display:none;"></canvas>
+      </div>
+
+      <!-- Title, Artist & Action Buttons Row (Like, Dislike, Download, Share) -->
+      <div class="np-meta-row">
+        <div class="np-title-wrap">
+          <h1 id="npTitle" class="np-title">Track Title</h1>
+          <h2 id="npArtist" class="np-artist">Artist Name</h2>
+        </div>
+        <div class="np-actions-cluster">
+          <button id="npDislikeBtn" class="np-action-icon-btn" title="Dislike">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.58-6.59c.36-.36.59-.86.59-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z"/></svg>
+          </button>
+          <button id="npHeartBtn" class="np-action-icon-btn" title="Like / Save to Favorites">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>
+          </button>
+          <button id="npDownloadBtn" class="np-action-icon-btn" title="Download for Offline Playback">
+            <svg id="npDownloadIcon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+          </button>
+          <button id="npShareBtn" class="np-action-icon-btn" title="Add to Playlist / Share">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M14 10H2v2h12v-2zm0-4H2v2h12V6zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM2 16h8v-2H2v2z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- YouTube Red Seeker Scrub Bar -->
+      <div class="np-seeker-container">
+        <div class="np-progress-track" id="npSeekerTrack">
+          <div class="np-progress-fill" id="npSeekerFill"></div>
+          <div class="np-progress-thumb" id="npSeekerThumb"></div>
+        </div>
+        <div class="np-timestamps">
+          <span id="npCurrentTime">0:00</span>
+          <span id="npDuration">0:00</span>
+        </div>
+      </div>
+
+      <!-- Main Controls Row (Shuffle, Prev, Big White Play Circle, Next, Repeat) -->
+      <div class="np-controls-row">
+        <button id="npShuffleBtn" class="np-ctrl-btn" title="Shuffle">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+        </button>
+        <button id="npPrevBtn" class="np-ctrl-btn" title="Previous Song">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+        </button>
+        <button id="npRewindBtn" class="np-ctrl-btn" title="Rewind 10s" style="display:none;">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/><text x="12" y="14.5" font-size="7" font-weight="900" text-anchor="middle" fill="currentColor">10</text></svg>
+        </button>
+        <button id="npPlayLargeBtn" class="np-play-circle-ytm" title="Play/Pause">
+          <svg id="npPlayLargeIcon" viewBox="0 0 24 24" width="32" height="32" fill="#000000"><path d="M8 5v14l11-7z"/></svg>
+          <svg id="npPauseLargeIcon" viewBox="0 0 24 24" width="32" height="32" fill="#000000" style="display:none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+        </button>
+        <button id="npForwardBtn" class="np-ctrl-btn" title="Forward 10s" style="display:none;">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 5V1l5 5-5 5V7c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6h2c0 4.42-3.58 8-8 8s-8-3.58-8-8 3.58-8 8-8z"/><text x="12" y="14.5" font-size="7" font-weight="900" text-anchor="middle" fill="currentColor">10</text></svg>
+        </button>
+        <button id="npNextBtn" class="np-ctrl-btn" title="Next Song">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+        </button>
+        <button id="npRepeatBtn" class="np-ctrl-btn" title="Repeat">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
+        </button>
+      </div>
+
+      <!-- YouTube Music 3 Bottom Tabs on Player: UP NEXT, LYRICS, RELATED -->
+      <div class="ytm-player-tabs-bar">
+        <button class="ytm-player-tab active" data-playertab="upnext">UP NEXT</button>
+        <button class="ytm-player-tab" data-playertab="lyrics">LYRICS</button>
+        <button class="ytm-player-tab" data-playertab="related">RELATED</button>
+      </div>
+
+      <!-- Tab Content 1: UP NEXT (50-song smart radio queue) -->
+      <div class="ytm-player-tab-pane active" id="paneUpNext">
+        <div class="np-queue-header">
+          <div>
+            <span class="np-queue-sub" id="npQueueCount">Playing from: Smart Radio • 50 songs</span>
+          </div>
+          <span class="np-queue-badge">AUTOPLAY</span>
+        </div>
+        <div class="track-list" id="npQueueList">
+          <!-- Populated dynamically with all 50 similar songs -->
+        </div>
+      </div>
+
+      <!-- Tab Content 2: LYRICS -->
+      <div class="ytm-player-tab-pane" id="paneLyrics" style="display:none;">
+        <div class="lyrics-scroller" id="npLyricsContainer">
+          <div class="empty-box"><p>Loading lyrics...</p></div>
+        </div>
+      </div>
+
+      <!-- Tab Content 3: RELATED -->
+      <div class="ytm-player-tab-pane" id="paneRelated" style="display:none;">
+        <div class="flow-section-header" style="margin-top:12px;">
+          <h3 class="flow-section-title">Similar artists & recommendations</h3>
+        </div>
+        <div class="track-list" id="npRelatedList"></div>
+      </div>
+
+      <!-- Compatibility triggers for sheets and automated tests -->
+      <button id="npSheetQueueBtn" style="display:none;"></button>
+      <button id="toolEqBtn" style="display:none;"></button>
+      <button id="toolLyricsBtn" style="display:none;"></button>
+      <button id="toolVizBtn" style="display:none;"><span id="vizModeLabel">Bars</span></button>
+      <button id="toolSpeedBtn" style="display:none;">1.0x</button>
+    </div>
+
+    <!-- Reusable Dynamic Bottom Sheet (Account, Equalizer, Add to Playlist) -->
+    <div class="bottom-sheet-backdrop" id="bottomSheetBackdrop">
+      <div class="bottom-sheet" id="bottomSheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h3 class="sheet-title" id="sheetTitle">Options</h3>
+          <button class="sheet-close-btn" id="sheetCloseBtn">&times;</button>
+        </div>
+        <div id="sheetContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
